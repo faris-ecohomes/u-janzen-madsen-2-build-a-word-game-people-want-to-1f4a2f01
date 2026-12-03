@@ -22,29 +22,36 @@ export function playScriptedWords(state, count) {
 }
 
 // Search the board for any dictionary word (3-6 letters) that holds the
-// keystone, walking adjacent cells depth-first. Bounded: at most 20,000
-// stack pops, so an unlucky seed can never hang the screenshot.
+// keystone, walking adjacent cells breadth-first (short words first, so a
+// 3-letter word is found before the search wanders into long dead ends).
+// Bounded: at most 20,000 dequeues, so an unlucky seed can never hang the
+// screenshot.
 export function findWordPath(state) {
   const keystone = state.keystone;
   const cells = state.cells;
   const foundWords = state.wordsFound.map((w) => w.word);
-  const stack = [];
+  const queue = [];
   for (let i = 0; i < cells.length; i++) {
-    stack.push([i]);
+    queue.push([i]);
   }
+  const seen = new Set();
   let budget = 20000;
-  while (stack.length > 0 && budget-- > 0) {
-    const path = stack.pop();
+  let head = 0;
+  while (head < queue.length && budget-- > 0) {
+    const path = queue[head++];
     const word = path.map((i) => cells[i].letter).join('');
     if (word.length >= 3 && word.length <= 6 && word.includes(keystone)) {
       if (!foundWords.includes(word) && isWordLocal(word)) return path;
     }
     if (path.length >= 6) continue;
+    // Prune: one expansion per distinct letter sequence is enough.
+    if (seen.has(word)) continue;
+    seen.add(word);
     const last = path[path.length - 1];
     for (let j = 0; j < cells.length; j++) {
       if (path.includes(j)) continue;
       if (!adjacentLocal(last, j)) continue;
-      stack.push([...path, j]);
+      queue.push([...path, j]);
     }
   }
   return null;

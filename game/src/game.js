@@ -72,6 +72,23 @@ export function clearPath(state) {
   state.path = [];
 }
 
+// Guarantee the keystone letter stays findable: top it up to two cells when
+// refills or rotations have eaten it away. Without this a player can be
+// stuck with no scorable word at all.
+export function ensureKeystoneOnBoard(state) {
+  let have = countLetter(state.cells, state.keystone);
+  if (have >= 2) return;
+  const spots = shuffle(state.rng, state.cells.map((c) => c.index));
+  for (const spot of spots) {
+    if (have >= 2) break;
+    if (state.cells[spot].letter !== state.keystone) {
+      state.cells[spot].letter = state.keystone;
+      state.cells[spot].value = LETTER_VALUES[state.keystone];
+      have++;
+    }
+  }
+}
+
 // Rotate the keystone to a fresh letter that is actually on the board.
 export function rotateKeystone(state) {
   const onBoard = [...new Set(state.cells.map((c) => c.letter))];
@@ -81,19 +98,7 @@ export function rotateKeystone(state) {
   state.keystone = next;
   state.keystonesSeen.push(next);
   state.wordsUntilKeystone = WORDS_PER_KEYSTONE;
-  // Make sure the new keystone is findable: top it up to two cells if needed.
-  let have = countLetter(state.cells, next);
-  if (have < 2) {
-    const spots = shuffle(state.rng, state.cells.map((c) => c.index));
-    for (const spot of spots) {
-      if (have >= 2) break;
-      if (state.cells[spot].letter !== next) {
-        state.cells[spot].letter = next;
-        state.cells[spot].value = LETTER_VALUES[next];
-        have++;
-      }
-    }
-  }
+  ensureKeystoneOnBoard(state);
   return next;
 }
 
@@ -130,6 +135,7 @@ export function submitWord(state) {
     state.bestWord = word;
   }
   state.cells = refillCells(state.cells, used, state.rng, LETTER_VALUES);
+  ensureKeystoneOnBoard(state);
   state.path = [];
   state.wordsUntilKeystone -= 1;
   let extra = '';
