@@ -28,6 +28,8 @@ body {
 .stat .label { font-size: 11px; letter-spacing: 2px; color: #6b7280; font-weight: 700; }
 .stat .value { font-size: 28px; font-weight: 900; line-height: 1; }
 .stat.time .value { color: var(--accent); }
+.stat.time.low .value { color: var(--red); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
 main { display: flex; gap: 28px; margin-top: 18px; }
 #keystonePanel { flex: 1 1 420px; min-width: 0; }
 #boardWrap { flex: 0 0 460px; }

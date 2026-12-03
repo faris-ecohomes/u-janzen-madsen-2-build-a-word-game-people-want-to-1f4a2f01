@@ -1,5 +1,14 @@
 // KEYSTONE dictionary: common English words a player can plausibly spell on
 // the grid. Words are 3 to 8 letters; the game checks guesses against this set.
+// Thematic long words: the game's own name and its stone family, plus
+// everyday 7-8 letter words so long finds stay possible.
+const WORD_TEXT_7 = `
+keystone gemstone milestone cornerstone headstone tombstone limestone sandstone flagstone grindstone
+stepping keyboard takeover breakdown download workshop handshake landscape meanwhile elsewhere
+something anything everything yesterday tomorrow beautiful dangerous wonderful happiness friendship
+adventure yesterday tomorrow classroom blackboard homework weekend birthday newspaper
+`;
+
 const WORD_TEXT = `
 act add age ago aid aim air ale all and ant ape apt arc arm art ash ask ate awe axe
 bad bag ban bar bat bay bed bee beg bet bib bid big bin bit bow box boy bud bug bun bus but buy
@@ -56,7 +65,7 @@ fabric face fact factor fail fair faith fall false family famous fan fancy far f
 
 // One set for O(1) lookups; duplicates across the chunks collapse here.
 export const WORD_SET = new Set(
-  (WORD_TEXT + ' ' + WORD_TEXT_4 + ' ' + WORD_TEXT_5 + ' ' + WORD_TEXT_6)
+  (WORD_TEXT + ' ' + WORD_TEXT_4 + ' ' + WORD_TEXT_5 + ' ' + WORD_TEXT_6 + ' ' + WORD_TEXT_7)
     .split(/\s+/)
     .map((w) => w.trim().toLowerCase())
     .filter((w) => w.length >= 3 && w.length <= 8),

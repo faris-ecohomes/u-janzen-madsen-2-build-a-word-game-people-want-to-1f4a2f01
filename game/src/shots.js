@@ -22,7 +22,8 @@ export function playScriptedWords(state, count) {
 }
 
 // Search the board for any dictionary word (3-6 letters) that holds the
-// keystone, walking adjacent cells depth-first.
+// keystone, walking adjacent cells depth-first. Bounded: at most 20,000
+// stack pops, so an unlucky seed can never hang the screenshot.
 export function findWordPath(state) {
   const keystone = state.keystone;
   const cells = state.cells;
@@ -31,8 +32,8 @@ export function findWordPath(state) {
   for (let i = 0; i < cells.length; i++) {
     stack.push([i]);
   }
-  const seen = new Set();
-  while (stack.length > 0) {
+  let budget = 20000;
+  while (stack.length > 0 && budget-- > 0) {
     const path = stack.pop();
     const word = path.map((i) => cells[i].letter).join('');
     if (word.length >= 3 && word.length <= 6 && word.includes(keystone)) {
@@ -45,8 +46,6 @@ export function findWordPath(state) {
       if (!adjacentLocal(last, j)) continue;
       stack.push([...path, j]);
     }
-    if (seen.has(word)) continue;
-    seen.add(word);
   }
   return null;
 }
@@ -59,15 +58,9 @@ function adjacentLocal(a, b) {
   return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1 && a !== b;
 }
 
-// Local dictionary check without importing the whole words module twice.
+// Local dictionary check: wordSet is loaded by loadDictionary() before any
+// search runs.
 let wordSet = null;
-async function isWordLocalAsync(word) {
-  if (!wordSet) {
-    const mod = await import('./words.js');
-    wordSet = mod.WORD_SET;
-  }
-  return wordSet.has(word.toLowerCase());
-}
 
 function isWordLocal(word) {
   return wordSet ? wordSet.has(word.toLowerCase()) : false;
