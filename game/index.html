@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEYSTONE — the word game where every word must hold the keystone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">KEY<span>STONE</span></div>
+    <div class="stats">
+      <div class="stat"><span class="label">SCORE</span><span id="score" class="value">0</span></div>
+      <div class="stat"><span class="label">WORDS</span><span id="wordCount" class="value">0</span></div>
+      <div class="stat"><span class="label">COMBO</span><span id="combo" class="value">×1.0</span></div>
+      <div class="stat time"><span class="label">TIME</span><span id="clock" class="value">3:00</span></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="keystonePanel">
+      <div class="keystone-label">KEYSTONE LETTER — every word must contain it</div>
+      <div id="keystone" class="keystone-tile">K</div>
+      <div id="keystoneNote" class="keystone-note">2 more words until a new keystone</div>
+      <div id="wordBar">
+        <div id="currentWord" class="current-word">Tap letters to spell a word</div>
+        <div id="wordScore" class="word-score"></div>
+      </div>
+      <div id="feedback" class="feedback">Find a word with the keystone letter!</div>
+      <div class="actions">
+        <button id="submitBtn" type="button">SUBMIT ✓</button>
+        <button id="clearBtn" type="button">CLEAR ✕</button>
+        <button id="shuffleBtn" type="button">SHUFFLE ⟳</button>
+      </div>
+      <div id="foundList" class="found-list"></div>
+    </section>
+
+    <section id="boardWrap">
+      <div id="board" aria-label="Letter grid"></div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot gold"></span> fever letter = double points</span>
+        <span class="legend-item"><span class="dot key"></span> keystone letter</span>
+      </div>
+    </section>
+  </main>
+
+  <footer id="howto">
+    <strong>HOW TO PLAY</strong> — Click letters that touch each other (sideways, up-down or
+    diagonal) to spell a word of 3+ letters. Every word <em>must</em> contain the big keystone
+    letter. Press SUBMIT or Enter to score it; used letters refill with fresh ones. Three good
+    words rotate in a new keystone. Fever letters (gold) score double. Chain valid words without
+    a miss to grow your combo multiplier. 3 minutes on the clock — how many keystone words can
+    you find?
+  </footer>
+
+  <div id="overlay" class="hidden">
+    <div id="overlayCard"></div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
